@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowDesigner</title>
+<meta name="description" content="Editor gratuito di diagrammi di flusso, processi, BPMN, UML e Gantt, direttamente nel browser. Nessuna installazione, nessun account.">
+<meta property="og:title" content="FlowDesigner">
+<meta property="og:description" content="Diagrammi di flusso, processi e Gantt nel browser. Gratuito, senza account.">
+<meta property="og:image" content="https://lucru-croc.github.io/FlowDesigner/img/anteprima.png">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="toolbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v4.5a1.5 1.5 0 0 0 1.5 1.5h6" fill="none"/></svg></div>
+    <div class="brand-text"><div class="app-name">FlowDesigner</div><div id="docName" class="doc-name">Senza titolo</div></div>
+  </div>
+  <div class="tb-group">
+    <button class="tb" data-cmd="new" data-tip="Nuovo (Ctrl+N)"><i data-icon="filePlus"></i></button>
+    <button class="tb" data-cmd="open" data-tip="Apri (Ctrl+O)"><i data-icon="folder"></i></button>
+    <button class="tb" data-cmd="save" data-tip="Salva (Ctrl+S)"><i data-icon="save"></i></button>
+    <button class="tb" data-cmd="saveAs" data-tip="Salva con nome (Ctrl+Maiusc+S)"><i data-icon="saveAs"></i></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="tb" data-cmd="undo" data-tip="Annulla (Ctrl+Z)"><i data-icon="undo"></i></button>
+    <button class="tb" data-cmd="redo" data-tip="Ripeti (Ctrl+Y)"><i data-icon="redo"></i></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="tb" data-cmd="duplicate" data-tip="Duplica (Ctrl+D)"><i data-icon="copy"></i></button>
+    <button class="tb" data-cmd="delete" data-tip="Elimina (Canc)"><i data-icon="trash"></i></button>
+    <button class="tb" data-cmd="front" data-tip="Porta in primo piano"><i data-icon="front"></i></button>
+    <button class="tb" data-cmd="back" data-tip="Porta in fondo"><i data-icon="back"></i></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="tb" data-cmd="zoomOut" data-tip="Riduci (Ctrl+-)"><i data-icon="zoomOut"></i></button>
+    <button class="tb zoom-label" data-cmd="zoomReset" data-tip="Zoom 100% (Ctrl+0)" id="zoomLabel">100%</button>
+    <button class="tb" data-cmd="zoomIn" data-tip="Ingrandisci (Ctrl++)"><i data-icon="zoomIn"></i></button>
+    <button class="tb" data-cmd="fit" data-tip="Adatta alla finestra (Ctrl+Maiusc+H)"><i data-icon="fit"></i></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="tb toggle" data-cmd="grid" id="btnGrid" data-tip="Mostra griglia"><i data-icon="grid"></i></button>
+    <button class="tb toggle" data-cmd="snap" id="btnSnap" data-tip="Aggancia alla griglia"><i data-icon="magnet"></i></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="tb tb-text" data-cmd="wizard" data-tip="Crea processo, Gantt o Kanban da un elenco di attività"><i data-icon="wand"></i><span>Crea progetto</span></button>
+    <button class="tb tb-text" data-cmd="templates" data-tip="Nuovo da modello"><i data-icon="layout"></i><span>Modelli</span></button>
+    <button class="tb tb-text toggle" data-cmd="process" id="btnProcess" data-tip="Dati, riepilogo, Gantt e percorso critico"><i data-icon="kanban"></i><span>Processo</span></button>
+  </div>
+  <div class="tb-spacer"></div>
+  <button class="btn ghost" data-cmd="export"><i data-icon="image"></i><span>Esporta</span></button>
+  <button class="btn primary" data-cmd="exportPdf"><i data-icon="pdf"></i><span>Esporta PDF</span></button>
+</header>
+
+<main id="workspace">
+  <aside id="palette">
+    <div class="search-wrap"><i data-icon="search"></i><input id="shapeSearch" type="text" placeholder="Cerca forme…" autocomplete="off"></div>
+    <div id="paletteList"></div>
+    <div class="palette-hint">Clicca o trascina una forma sul foglio</div>
+  </aside>
+
+  <section id="center">
+  <section id="canvasWrap" tabindex="0">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.18"/></filter>
+      </defs>
+      <g id="viewport">
+        <g id="nodesLayer"></g>
+        <g id="edgesLayer"></g>
+        <g id="overlayLayer"></g>
+      </g>
+    </svg>
+    <textarea id="textEditor" spellcheck="false"></textarea>
+    <div id="emptyHint">
+      <div class="eh-icon"><i data-icon="shapes"></i></div>
+      <div class="eh-title">Inizia il tuo diagramma</div>
+      <div class="eh-text">Trascina una forma dalla barra a sinistra.<br>Passa sopra una forma e trascina dai <b>punti blu</b> per collegarla.<br>Doppio clic per scrivere il testo.</div>
+    </div>
+  </section>
+  <section id="drawer" class="hidden">
+    <div class="dr-grip" title="Trascina per ridimensionare"></div>
+    <div id="drawerInner"></div>
+  </section>
+  </section>
+
+  <aside id="props"></aside>
+</main>
+
+<footer id="statusbar">
+  <span id="statusSel">Nessuna selezione</span>
+  <span class="sb-spacer"></span>
+  <span class="sb-hint">Rotella: scorri · Ctrl+rotella: zoom · Spazio/tasto centrale + trascina: sposta il foglio</span>
+  <span id="statusPos"></span>
+</footer>
+
+<div id="ctxMenu" class="menu"></div>
+<div id="toasts"></div>
+
+<div id="modalBack" class="modal-back">
+  <div class="modal" id="exportModal">
+    <div class="modal-head"><h2>Esporta diagramma</h2><button class="icon-btn" data-close><i data-icon="x"></i></button></div>
+    <div class="modal-body">
+      <div class="seg" id="expFormat">
+        <button data-v="pdf" class="on">PDF</button><button data-v="png">PNG</button><button data-v="svg">SVG</button>
+      </div>
+      <div class="field pdf-only">
+        <label>Formato pagina</label>
+        <select id="expPage">
+          <option value="auto">Adatta al diagramma</option>
+          <option value="A4">A4</option>
+          <option value="A3">A3</option>
+          <option value="A5">A5</option>
+          <option value="Letter">Letter</option>
+        </select>
+      </div>
+      <div class="field pdf-only page-only">
+        <label>Orientamento</label>
+        <div class="seg small" id="expOrient"><button data-v="landscape" class="on">Orizzontale</button><button data-v="portrait">Verticale</button></div>
+      </div>
+      <div class="field pdf-only">
+        <label>Margine (mm)</label>
+        <input type="number" id="expMargin" value="10" min="0" max="50">
+      </div>
+      <div class="field png-only">
+        <label>Risoluzione</label>
+        <select id="expScale"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option><option value="4">4x</option></select>
+      </div>
+      <label class="check png-only svg-only"><input type="checkbox" id="expTransparent"> Sfondo trasparente</label>
+      <label class="check"><input type="checkbox" id="expSelection"> Solo gli elementi selezionati</label>
+      <label class="check" id="expAppendixRow"><input type="checkbox" id="expAppendix"> Allega riepilogo processo (tabella e Gantt)</label>
+      <div class="exp-preview"><img id="expPreview" alt=""></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close>Annulla</button>
+      <button class="btn primary" id="expGo">Esporta</button>
+    </div>
+  </div>
+</div>
+
+<div id="tplBack" class="modal-back">
+  <div class="modal wide" id="tplModal">
+    <div class="modal-head"><h2>Nuovo da modello</h2><button class="icon-btn" data-tclose><i data-icon="x"></i></button></div>
+    <div class="modal-body"><div class="tpl-grid" id="tplGrid"></div></div>
+  </div>
+</div>
+
+<div id="wzBack" class="modal-back">
+  <div class="modal wide wz" id="wzModal">
+    <div class="modal-head"><h2 id="wzTitle">Crea progetto guidato</h2><button class="icon-btn" data-wzclose><i data-icon="x"></i></button></div>
+    <div class="modal-body" id="wzBody"></div>
+    <div class="modal-foot"><span class="wz-hint">Invio = nuova riga · puoi incollare righe da Excel (Attività, Responsabile, Durata, Dipende da, Stato…)</span><button class="btn ghost" data-wzclose>Annulla</button><button class="btn primary" id="wzGo">Crea diagramma</button></div>
+  </div>
+</div>
+
+<script src="icons.js"></script>
+<script src="shapes.js"></script>
+<script src="app.js"></script>
+<script src="process.js"></script>
+<script src="wizard.js"></script>
+<script src="web.js"></script>
+</body>
+</html>

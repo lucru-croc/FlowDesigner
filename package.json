@@ -1,0 +1,13 @@
+{
+  "name": "flowdesigner",
+  "version": "3.0.0",
+  "description": "Editor web di diagrammi di flusso, processi e Gantt: gratuito, nel browser, senza account",
+  "license": "MIT",
+  "author": "lucru-croc",
+  "homepage": "https://lucru-croc.github.io/FlowDesigner/",
+  "repository": { "type": "git", "url": "https://github.com/lucru-croc/FlowDesigner.git" },
+  "scripts": {
+    "start": "npx --yes serve docs",
+    "build:single": "node scripts/build-web.js"
+  }
+}
